@@ -1,12 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../providers/theme_provider.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  String appVersion = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    final info = await PackageInfo.fromPlatform();
+
+    if (mounted) {
+      setState(() {
+        appVersion = info.version;
+      });
+    }
+  }
+
+  Future<void> _sendEmail() async {
+    final Uri emailUri = Uri(
+      scheme: 'mailto',
+      path: 'gahoom.app@gmail.com',
+      queryParameters: {'subject': 'ارتباط با گیاهوم'},
+    );
+
+    try {
+      if (await canLaunchUrl(emailUri)) {
+        await launchUrl(emailUri, mode: LaunchMode.externalApplication);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('برنامه ایمیل یافت نشد')),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('خطا در باز کردن ایمیل: $e')));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
 
     final themeMode = ref.watch(themeProvider);
@@ -25,7 +77,6 @@ class SettingsScreen extends ConsumerWidget {
               bottom: Radius.circular(w * 0.08),
             ),
           ),
-
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -54,22 +105,20 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
       ),
-
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: isDarkMode
-                ? [const Color(0xFF1B4332), const Color(0xFF081C15)]
-                : [
-                    const Color(0xFFE0EEDB),
-                    const Color(0xFFD0E8C8),
-                    const Color(0xFFC2DEB8),
+                ? const [Color(0xFF1B4332), Color(0xFF081C15)]
+                : const [
+                    Color(0xFFE0EEDB),
+                    Color(0xFFD0E8C8),
+                    Color(0xFFC2DEB8),
                   ],
           ),
         ),
-
         child: ListView(
           padding: EdgeInsets.all(w * 0.04),
           children: [
@@ -132,6 +181,7 @@ class SettingsScreen extends ConsumerWidget {
             _buildCard(
               isDarkMode,
               ListTile(
+                onTap: _sendEmail,
                 leading: Icon(
                   Icons.mail_outline_rounded,
                   color: isDarkMode
@@ -147,11 +197,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 subtitle: Text(
-                  "gahoom.app@gmail.com",
+                  "mmgreenstudio83@gmail.com",
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     color: isDarkMode ? Colors.white70 : Colors.black54,
                   ),
+                ),
+                trailing: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 18,
+                  color: isDarkMode ? Colors.white70 : Colors.black54,
                 ),
               ),
             ),
@@ -176,7 +231,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 subtitle: Text(
-                  "1.0.0",
+                  appVersion,
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     color: isDarkMode ? Colors.white70 : Colors.black54,
