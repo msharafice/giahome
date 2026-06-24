@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/plants_provider.dart';
 import '../../../../utils/persian_sort.dart';
+import '../../providers/plants_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../widgets/plant_card.dart';
 
 class PlantsListScreen extends ConsumerStatefulWidget {
@@ -38,6 +39,9 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
     final query = ref.watch(searchQueryProvider);
     final plantsAsync = ref.watch(plantsProvider);
 
+    final themeMode = ref.watch(themeProvider);
+    final isDarkMode = themeMode == ThemeMode.dark;
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
 
@@ -48,13 +52,11 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
           centerTitle: true,
           backgroundColor: const Color(0xFF2D6A4F),
           shadowColor: Colors.black26,
-
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(
               bottom: Radius.circular(w * 0.08),
             ),
           ),
-
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -70,9 +72,7 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
                   size: w * 0.06,
                 ),
               ),
-
               SizedBox(width: w * 0.025),
-
               Text(
                 'گیاهوم',
                 style: TextStyle(
@@ -88,11 +88,17 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
       ),
 
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFE0EEDB), Color(0xFFD0E8C8), Color(0xFFC2DEB8)],
+            colors: isDarkMode
+                ? [const Color(0xFF1B4332), const Color(0xFF081C15)]
+                : [
+                    const Color(0xFFE0EEDB),
+                    const Color(0xFFD0E8C8),
+                    const Color(0xFFC2DEB8),
+                  ],
           ),
         ),
         child: plantsAsync.when(
@@ -116,11 +122,11 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
 
             return Column(
               children: [
-                _buildSearchBox(query, w),
+                _buildSearchBox(query, w, isDarkMode),
 
                 Expanded(
                   child: filtered.isEmpty
-                      ? _buildEmptyState(w)
+                      ? _buildEmptyState(w, isDarkMode)
                       : ListView.separated(
                           padding: EdgeInsets.all(w * 0.04),
                           itemCount: filtered.length,
@@ -138,7 +144,7 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
     );
   }
 
-  Widget _buildSearchBox(String query, double w) {
+  Widget _buildSearchBox(String query, double w, bool isDarkMode) {
     return Padding(
       padding: EdgeInsets.all(w * 0.04),
       child: Container(
@@ -156,14 +162,27 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
           controller: _searchController,
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.right,
-          onChanged: (val) =>
-              ref.read(searchQueryProvider.notifier).state = val,
+          style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87),
+          onChanged: (val) {
+            ref.read(searchQueryProvider.notifier).state = val;
+          },
           decoration: InputDecoration(
             hintText: 'جستجو در گیاهان...',
-            prefixIcon: const Icon(Icons.search, color: Color(0xFF2D6A4F)),
+            hintStyle: TextStyle(
+              color: isDarkMode ? Colors.white70 : Colors.black54,
+            ),
+            prefixIcon: Icon(
+              Icons.search,
+              color: isDarkMode
+                  ? const Color(0xFF95D5B2)
+                  : const Color(0xFF2D6A4F),
+            ),
             suffixIcon: query.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear),
+                    icon: Icon(
+                      Icons.clear,
+                      color: isDarkMode ? Colors.white70 : Colors.grey.shade700,
+                    ),
                     onPressed: () {
                       _searchController.clear();
                       ref.read(searchQueryProvider.notifier).state = '';
@@ -171,7 +190,9 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
                   )
                 : null,
             filled: true,
-            fillColor: const Color(0xFFF1F6EE),
+            fillColor: isDarkMode
+                ? const Color(0xFF2D2D2D)
+                : const Color(0xFFF1F6EE),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none,
@@ -182,7 +203,7 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
     );
   }
 
-  Widget _buildEmptyState(double w) {
+  Widget _buildEmptyState(double w, bool isDarkMode) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -190,12 +211,15 @@ class _PlantsListScreenState extends ConsumerState<PlantsListScreen> {
           Icon(
             Icons.search_off_rounded,
             size: w * 0.18,
-            color: Colors.grey.shade600,
+            color: isDarkMode ? Colors.white70 : Colors.grey.shade600,
           ),
           SizedBox(height: w * 0.04),
           Text(
             'گیاهی با این مشخصات پیدا نشد',
-            style: TextStyle(fontSize: w * 0.042, color: Colors.grey.shade700),
+            style: TextStyle(
+              fontSize: w * 0.042,
+              color: isDarkMode ? Colors.white70 : Colors.grey.shade700,
+            ),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/plant.dart';
 import '../../providers/favorites_provider.dart';
+import '../../providers/theme_provider.dart';
 
 class PlantDetailScreen extends ConsumerWidget {
   final Plant plant;
@@ -18,10 +19,15 @@ class PlantDetailScreen extends ConsumerWidget {
     final favorites = ref.watch(favoritesProvider);
     final isFav = favorites.any((p) => p.id == plant.id);
 
+    final themeMode = ref.watch(themeProvider);
+    final isDarkMode = themeMode == ThemeMode.dark;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFC2DEB8),
+        backgroundColor: isDarkMode
+            ? const Color(0xFF081C15)
+            : const Color(0xFFC2DEB8),
 
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(h * 0.11),
@@ -29,13 +35,11 @@ class PlantDetailScreen extends ConsumerWidget {
             elevation: 8,
             centerTitle: true,
             backgroundColor: const Color(0xFF2D6A4F),
-
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(
                 bottom: Radius.circular(w * 0.08),
               ),
             ),
-
             title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -44,9 +48,7 @@ class PlantDetailScreen extends ConsumerWidget {
                   color: const Color(0xFFF5E6A9),
                   size: w * 0.06,
                 ),
-
                 SizedBox(width: w * 0.02),
-
                 Flexible(
                   child: Text(
                     plant.nameFa,
@@ -60,7 +62,6 @@ class PlantDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
-
             actions: [
               Padding(
                 padding: EdgeInsets.only(left: w * 0.02),
@@ -91,21 +92,28 @@ class PlantDetailScreen extends ConsumerWidget {
         ),
 
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFE0EEDB), Color(0xFFD0E8C8), Color(0xFFC2DEB8)],
+              colors: isDarkMode
+                  ? [const Color(0xFF1B4332), const Color(0xFF081C15)]
+                  : [
+                      const Color(0xFFE0EEDB),
+                      const Color(0xFFD0E8C8),
+                      const Color(0xFFC2DEB8),
+                    ],
             ),
           ),
-
           child: SingleChildScrollView(
             child: Column(
               children: [
                 Container(
                   margin: EdgeInsets.all(w * 0.04),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F6EE),
+                    color: isDarkMode
+                        ? const Color(0xFF2D2D2D)
+                        : const Color(0xFFF1F6EE),
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [
                       BoxShadow(
@@ -122,7 +130,7 @@ class PlantDetailScreen extends ConsumerWidget {
                       child: Image.asset(
                         plant.image,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) {
+                        errorBuilder: (_, __, ___) {
                           return Image.asset(
                             'assets/images/plant_placeholder.png',
                             fit: BoxFit.cover,
@@ -146,7 +154,9 @@ class PlantDetailScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: w * 0.06,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1B4332),
+                          color: isDarkMode
+                              ? Colors.white
+                              : const Color(0xFF1B4332),
                         ),
                       ),
 
@@ -156,23 +166,28 @@ class PlantDetailScreen extends ConsumerWidget {
                         plant.scientificName,
                         style: TextStyle(
                           fontSize: w * 0.04,
-                          color: Colors.black54,
+                          color: isDarkMode ? Colors.white70 : Colors.black54,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
 
                       SizedBox(height: h * 0.03),
-                      _buildSectionTitle("نکات مراقبت", w),
+
+                      _buildSectionTitle("نکات مراقبت", w, isDarkMode),
 
                       Text(
                         plant.careTips,
                         textAlign: TextAlign.right,
-                        style: TextStyle(fontSize: w * 0.038, height: 1.7),
+                        style: TextStyle(
+                          fontSize: w * 0.038,
+                          height: 1.7,
+                          color: isDarkMode ? Colors.white : Colors.black87,
+                        ),
                       ),
 
                       SizedBox(height: h * 0.03),
 
-                      _buildSectionTitle("شرایط نگهداری", w),
+                      _buildSectionTitle("شرایط نگهداری", w, isDarkMode),
 
                       SizedBox(height: h * 0.015),
 
@@ -181,6 +196,7 @@ class PlantDetailScreen extends ConsumerWidget {
                         title: "نور",
                         value: plant.lightNeed,
                         w: w,
+                        isDarkMode: isDarkMode,
                       ),
 
                       _InfoTile(
@@ -188,6 +204,7 @@ class PlantDetailScreen extends ConsumerWidget {
                         title: "دما",
                         value: "${plant.suitableTempC} °C",
                         w: w,
+                        isDarkMode: isDarkMode,
                       ),
 
                       _InfoTile(
@@ -195,6 +212,7 @@ class PlantDetailScreen extends ConsumerWidget {
                         title: "آبیاری",
                         value: plant.watering,
                         w: w,
+                        isDarkMode: isDarkMode,
                       ),
 
                       _InfoTile(
@@ -202,13 +220,14 @@ class PlantDetailScreen extends ConsumerWidget {
                         title: "خاک",
                         value: plant.soilType,
                         w: w,
+                        isDarkMode: isDarkMode,
                       ),
-
                       _InfoTile(
                         icon: Icons.opacity,
                         title: "رطوبت",
                         value: plant.humidityNeed,
                         w: w,
+                        isDarkMode: isDarkMode,
                       ),
 
                       _InfoTile(
@@ -216,26 +235,35 @@ class PlantDetailScreen extends ConsumerWidget {
                         title: "کوددهی",
                         value: plant.fertilizing,
                         w: w,
+                        isDarkMode: isDarkMode,
                       ),
 
                       SizedBox(height: h * 0.03),
 
-                      _buildSectionTitle("مشکلات رایج", w),
+                      _buildSectionTitle("مشکلات رایج", w, isDarkMode),
 
                       Text(
                         plant.commonProblems,
                         textAlign: TextAlign.right,
-                        style: TextStyle(fontSize: w * 0.038, height: 1.7),
+                        style: TextStyle(
+                          fontSize: w * 0.038,
+                          height: 1.7,
+                          color: isDarkMode ? Colors.white : Colors.black87,
+                        ),
                       ),
 
                       SizedBox(height: h * 0.03),
 
-                      _buildSectionTitle("تکثیر", w),
+                      _buildSectionTitle("تکثیر", w, isDarkMode),
 
                       Text(
                         plant.propagation,
                         textAlign: TextAlign.right,
-                        style: TextStyle(fontSize: w * 0.038, height: 1.7),
+                        style: TextStyle(
+                          fontSize: w * 0.038,
+                          height: 1.7,
+                          color: isDarkMode ? Colors.white : Colors.black87,
+                        ),
                       ),
 
                       SizedBox(height: h * 0.05),
@@ -250,7 +278,7 @@ class PlantDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionTitle(String title, double w) {
+  Widget _buildSectionTitle(String title, double w, bool isDarkMode) {
     return Padding(
       padding: EdgeInsets.only(bottom: w * 0.03),
       child: Row(
@@ -263,13 +291,11 @@ class PlantDetailScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(20),
             ),
           ),
-
           SizedBox(width: w * 0.02),
-
           Text(
             title,
             style: TextStyle(
-              color: const Color(0xFF1B4332),
+              color: isDarkMode ? Colors.white : const Color(0xFF1B4332),
               fontSize: w * 0.048,
               fontWeight: FontWeight.bold,
             ),
@@ -285,12 +311,14 @@ class _InfoTile extends StatelessWidget {
   final String title;
   final String value;
   final double w;
+  final bool isDarkMode;
 
   const _InfoTile({
     required this.icon,
     required this.title,
     required this.value,
     required this.w,
+    required this.isDarkMode,
   });
 
   @override
@@ -299,7 +327,7 @@ class _InfoTile extends StatelessWidget {
       margin: EdgeInsets.only(bottom: w * 0.03),
       padding: EdgeInsets.all(w * 0.035),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F6EE),
+        color: isDarkMode ? const Color(0xFF2D2D2D) : const Color(0xFFF1F6EE),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -315,10 +343,12 @@ class _InfoTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(w * 0.02),
             decoration: BoxDecoration(
-              color: const Color(0xFFDCECD7),
+              color: isDarkMode
+                  ? const Color(0xFF1B4332)
+                  : const Color(0xFFDCECD7),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, color: const Color(0xFF2D6A4F), size: w * 0.06),
+            child: Icon(icon, color: const Color(0xFF95D5B2), size: w * 0.06),
           ),
 
           SizedBox(width: w * 0.03),
@@ -327,13 +357,18 @@ class _InfoTile extends StatelessWidget {
             child: RichText(
               textAlign: TextAlign.right,
               text: TextSpan(
-                style: TextStyle(fontSize: w * 0.038, color: Colors.black87),
+                style: TextStyle(
+                  fontSize: w * 0.038,
+                  color: isDarkMode ? Colors.white : Colors.black87,
+                ),
                 children: [
                   TextSpan(
                     text: "$title: ",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B4332),
+                      color: isDarkMode
+                          ? const Color(0xFF95D5B2)
+                          : const Color(0xFF1B4332),
                     ),
                   ),
                   TextSpan(text: value),
